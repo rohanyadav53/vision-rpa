@@ -18,7 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 claude = ["anthropic>=0.125"]
 ollama = ["httpx>=0.27"]
-dev = ["pytest>=8", "anthropic>=0.125", "httpx>=0.27"]
+dev = ["pytest>=8", "anthropic>=0.125", "httpx>=0.27", "pillow>=10.1"]
 
 [project.scripts]
 vrpa = "vrpa.cli:main"

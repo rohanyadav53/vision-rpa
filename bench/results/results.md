@@ -18,16 +18,16 @@
 | **Single changes total (154 steps)** | 128 | 23 | 3 | 154 | 0 | 0 | 0 | dom 26 |
 | redesign | 6 | 8 | 0 | 14 | 0 | 0 | 0 | dom 8 |
 | framework-migration | 0 | 14 | 0 | 12 | 2 | 0 | 0 | dom 12 |
-| copy-and-content | 12 | 0 | 2 | 13 | 0 | 1 | 0 | dom 1 |
+| copy-and-content | 12 | 0 | 2 | 13 | 1 | 0 | 0 | dom 1 |
 | everything | 0 | 14 | 0 | 5 | 9 | 0 | 0 | dom 5 |
-| **Combinations, set 1 total (56 steps)** | 18 | 36 | 2 | 44 | 11 | 1 | 0 | dom 26 |
+| **Combinations, set 1 total (56 steps)** | 18 | 36 | 2 | 44 | 12 | 0 | 0 | dom 26 |
 | rebrand | 6 | 8 | 0 | 10 | 4 | 0 | 0 | dom 4 |
 | a11y-refactor | 9 | 5 | 0 | 14 | 0 | 0 | 0 | dom 5 |
 | shadow-migration | 0 | 14 | 0 | 14 | 0 | 0 | 0 | dom 14 |
-| content-reshuffle | 5 | 7 | 2 | 12 | 1 | 1 | 0 | dom 7 |
-| **Combinations, set 2 total (56 steps)** | 20 | 34 | 2 | 50 | 5 | 1 | 0 | dom 30 |
+| content-reshuffle | 5 | 7 | 2 | 12 | 2 | 0 | 0 | dom 7 |
+| **Combinations, set 2 total (56 steps)** | 20 | 34 | 2 | 50 | 6 | 0 | 0 | dom 30 |
 
-Healing time per healed step: median 9 ms, p95 17 ms (82 heals).
+Healing time per healed step: median 10 ms, p95 19 ms (82 heals).
 
 ### Per step: dom+visual
 
@@ -47,16 +47,16 @@ Healing time per healed step: median 9 ms, p95 17 ms (82 heals).
 | **Single changes total (154 steps)** | 128 | 23 | 3 | 154 | 0 | 0 | 0 | dom 26 |
 | redesign | 6 | 8 | 0 | 14 | 0 | 0 | 0 | dom 8 |
 | framework-migration | 0 | 14 | 0 | 14 | 0 | 0 | 0 | dom 12, visual 2 |
-| copy-and-content | 12 | 0 | 2 | 13 | 0 | 1 | 0 | dom 1 |
+| copy-and-content | 12 | 0 | 2 | 13 | 1 | 0 | 0 | dom 1 |
 | everything | 0 | 14 | 0 | 6 | 8 | 0 | 0 | dom 5, visual 1 |
-| **Combinations, set 1 total (56 steps)** | 18 | 36 | 2 | 47 | 8 | 1 | 0 | dom 26, visual 3 |
+| **Combinations, set 1 total (56 steps)** | 18 | 36 | 2 | 47 | 9 | 0 | 0 | dom 26, visual 3 |
 | rebrand | 6 | 8 | 0 | 10 | 4 | 0 | 0 | dom 4 |
 | a11y-refactor | 9 | 5 | 0 | 14 | 0 | 0 | 0 | dom 5 |
 | shadow-migration | 0 | 14 | 0 | 14 | 0 | 0 | 0 | dom 14 |
-| content-reshuffle | 5 | 7 | 2 | 12 | 1 | 1 | 0 | dom 7 |
-| **Combinations, set 2 total (56 steps)** | 20 | 34 | 2 | 50 | 5 | 1 | 0 | dom 30 |
+| content-reshuffle | 5 | 7 | 2 | 12 | 2 | 0 | 0 | dom 7 |
+| **Combinations, set 2 total (56 steps)** | 20 | 34 | 2 | 50 | 6 | 0 | 0 | dom 30 |
 
-Healing time per healed step: median 9 ms, p95 18 ms (85 heals).
+Healing time per healed step: median 11 ms, p95 44 ms (85 heals).
 
 ### End to end (whole 14-step flow from the login page)
 
@@ -75,9 +75,9 @@ Healing time per healed step: median 9 ms, p95 18 ms (85 heals).
 | layout | passed | passed | passed |
 | redesign | stopped at step 4 | passed | passed |
 | framework-migration | stopped at step 1 | stopped at step 4 | passed |
-| copy-and-content | stopped at step 4 | stopped at step 4 (**wrong: nav.tickets**) | stopped at step 4 (**wrong: nav.tickets**) |
+| copy-and-content | stopped at step 4 | stopped at step 4 | stopped at step 4 |
 | everything | stopped at step 1 | stopped at step 3 | stopped at step 3 |
 | rebrand | stopped at step 4 | stopped at step 4 | stopped at step 4 |
 | a11y-refactor | stopped at step 4 | passed | passed |
 | shadow-migration | stopped at step 1 | passed | passed |
-| content-reshuffle | stopped at step 1 | stopped at step 4 (**wrong: nav.tickets**) | stopped at step 4 (**wrong: nav.tickets**) |
+| content-reshuffle | stopped at step 1 | stopped at step 4 | stopped at step 4 |

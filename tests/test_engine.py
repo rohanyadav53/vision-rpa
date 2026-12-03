@@ -152,3 +152,17 @@ def test_pick_accepts_low_score_only_with_a_wide_lead():
     assert pick("dom", Ctx(), [0.55, 0.28], 0.62, 0.08, 0.45, 0.20).accepted       # far ahead
     assert not pick("dom", Ctx(), [0.55, 0.48], 0.62, 0.08, 0.45, 0.20).accepted   # close call
     assert not pick("dom", Ctx(), [0.40, 0.05], 0.62, 0.08, 0.45, 0.20).accepted   # below the floor
+
+
+def test_strict_mode_refuses_when_second_opinion_is_inconclusive(page, store):
+    # After copy changes and a reorder, `nav.topnav > a:nth-child(2)` points at "Analytics"
+    # and no tier is sure the relabelled "Requests" link is right.
+    sel = "nav.topnav > a:nth-child(2)"
+    open_demo(page, path="/dashboard")
+    engine(page, store).click("nav.tickets", sel, expect=expect.url_endswith("#/tickets"))
+
+    open_demo(page, "relabel,reorder,decoy", path="/dashboard")
+    strict = Policy(find_timeout_ms=300, expect_timeout_ms=1000, strict=True)
+    with pytest.raises(HealFailed):
+        engine(page, store, policy=strict).click("nav.tickets", sel, expect=expect.url_endswith("#/tickets"))
+    assert acted(page) is None  # nothing was clicked

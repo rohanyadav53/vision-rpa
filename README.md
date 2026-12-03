@@ -1,14 +1,15 @@
 # vision-rpa
 
+[![CI](https://github.com/rohanyadav53/vision-rpa/actions/workflows/ci.yml/badge.svg)](https://github.com/rohanyadav53/vision-rpa/actions/workflows/ci.yml)
+
 Self-healing browser automation on top of Playwright. When a test's selector
 breaks because the page changed, vrpa looks for the element another way, checks
 that the step still did what it should, and queues the new selector for review
 instead of quietly rewriting the test.
 
-![The demo app before and after every change in the benchmark](docs/before-after.png)
+![A real run: a selector breaks after a redesign, vrpa heals it, checks the outcome, catches a selector that now points at the wrong menu item, and queues the heal for review](docs/demo.gif)
 
-*The same page before and after a redesign. Same test, same selectors; the
-benchmark measures which steps still hit the right element.*
+*A real run on the demo app (regenerate it with `python examples/make_demo_gif.py`).*
 
 ## How it heals
 
@@ -31,7 +32,7 @@ or form it sits in, position, and a cropped screenshot. On later runs:
 | Step | What happens | Cost |
 |---|---|---|
 | 1. Stored selector | Used if it matches exactly one visible element. | free |
-| 2. Second opinion | If that element no longer resembles the recording, or another element resembles it more, the healers are asked. The selector is overridden only if one of them is confident about a different element. This catches selectors that still match but now point elsewhere, like `a:last-child` after a menu was reordered. | 10–40 ms, only when triggered |
+| 2. Second opinion | If that element no longer resembles the recording, or another element resembles it more, the healers are asked. The selector is overridden only if one of them is confident about a different element; if none can decide, the step is refused (strict mode, the default). This catches selectors that still match but now point elsewhere, like `a:last-child` after a menu was reordered. | 10–40 ms, only when triggered |
 | 3. DOM tier | Scores every candidate against the fingerprint. Rare classes count more than common ones, and row text separates repeated buttons. Accepts only a clear winner. | ~10 ms |
 | 4. Visual tier | Compares each candidate's on-screen pixels with the recorded crop (OpenCV, normalised cross-correlation) and combines that with the DOM score. | ~20–70 ms |
 | 5. Vision tier (optional) | Numbers the candidates on a screenshot (below) and asks a vision-language model which one it is. The answer is a mark number, so it always maps to a real element. Claude and Ollama adapters are included. | one model call (median 24 s with a local 7B model) |
@@ -89,17 +90,23 @@ DOM and visual tiers only, with no model calls.
 | | Steps | Playwright: broken | Playwright: **wrong element** | vrpa: correct | vrpa: refused (nothing clicked) | vrpa: wrong, caught by check | vrpa: **wrong, not caught** |
 |---|---|---|---|---|---|---|---|
 | Single changes | 154 | 23 | 3 | **154** | 0 | 0 | 0 |
-| Combinations, set 1 | 56 | 36 | 2 | **47** | 8 | 1 | 0 |
-| Combinations, set 2 | 56 | 34 | 2 | **50** | 5 | 1 | 0 |
+| Combinations, set 1 | 56 | 36 | 2 | **47** | 9 | 0 | 0 |
+| Combinations, set 2 | 56 | 34 | 2 | **50** | 6 | 0 | 0 |
 
 Running the whole flow end to end, as a real test would, plain Playwright
-finished **5 of 19** variants and vrpa finished **15 of 19**. Healing took a
-median of **9 ms** per healed step (p95 18 ms).
+finished **5 of 19** variants and vrpa finished **15 of 19**, with **no wrong
+clicks**. Healing took a median of 9–10 ms per healed step.
+
+Strict mode is what removed the last wrong clicks. Without it (`--lenient`,
+[`results-lenient.md`](bench/results/results-lenient.md)), the engine trusted
+the old selector when its second opinion was inconclusive: two steps clicked
+the wrong link (both caught by the outcome check) instead of being refused. The
+correct counts are the same either way.
 
 ### With the vision tier (free, local model)
 
 The same benchmark with Qwen2.5-VL 7B running locally through Ollama as the
-last tier. It is only called when the DOM and visual tiers can't decide.
+last tier (run before strict mode existed). It is only called when the DOM and visual tiers can't decide.
 
 | | Steps | vrpa: correct | refused | wrong, caught by check | **wrong, not caught** |
 |---|---|---|---|---|---|
@@ -139,18 +146,16 @@ has not been benchmarked.
    numbers are the fairest estimate here.
 
 Full tables, per-scenario end-to-end results and every heal's evidence:
-[`bench/results/results.md`](bench/results/results.md) (no model) and
+[`bench/results/results.md`](bench/results/results.md) (no model, strict) and
 [`bench/results/results-ollama.md`](bench/results/results-ollama.md) (with the
 local model), each with its `.json`.
 
 ### What it doesn't do (yet)
 
-- **Wrong clicks still happen.** The outcome check is what catches them. Across
-  the 112 combination steps there were 2 wrong clicks without a model and 7
-  with the local model. Every one was caught, so the test failed rather than
-  passed, but the click happened. The two without a model are the same case:
-  the old `nth-child` selector pointed at "Analytics", and the right link,
-  "Requests", scored too close for any tier to override it.
+- **A vision model brings wrong clicks back.** Without a model, strict mode
+  made no wrong clicks in this benchmark. With the local model, 7 of its 14
+  picks were wrong; the outcome checks caught all of them, but the clicks
+  happened.
 - **"Everything at once" is still hard.** Without a model, 6 of 14 steps are
   correct, 8 refused and 0 wrong. With the local model, 9 correct, 1 refused
   and 4 wrong (caught).
@@ -195,7 +200,8 @@ The benchmark takes about 4 minutes. For the vision tier:
 `--max-vision-calls` (default 80) caps the number of model calls per run.
 
 Tested with Python 3.9 on macOS (Apple silicon) and Playwright 1.60 (Chromium
-148).
+148); CI runs the tests on Ubuntu with Python 3.9 and 3.12, then the offline
+benchmark.
 
 ## Layout
 
@@ -210,7 +216,7 @@ vrpa/
   cli.py             python -m vrpa review / locators
 bench/               flow, scenarios and the benchmark runner
 demo/site/           the demo app and its mutations
-tests/               35 tests (unit + Playwright against the demo app)
+tests/               36 tests (unit + Playwright against the demo app)
 ```
 
 ## Related work

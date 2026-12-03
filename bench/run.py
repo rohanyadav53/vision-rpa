@@ -37,6 +37,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 VIEWPORT = {"width": 1280, "height": 800}
 ACTED = "() => (window.__vrpa && window.__vrpa.acted) ? window.__bench.idOf(window.__vrpa.acted) : null"
 # Whether the engine acted at all (a decoy has no answer-key id, so ACTED alone can't tell).
+STRICT = True  # --lenient turns it off
 ACTED_ANY = "() => !!(window.__vrpa && window.__vrpa.acted)"
 
 
@@ -111,7 +112,7 @@ def record_baseline(page, path: Path) -> None:
 def per_step(page, scenario: str, mutations: str, config: str, baseline: Path, provider, tmp: Path) -> List[dict]:
     db = tmp / f"{config}-{scenario}.db"
     store = LocatorStore(baseline).copy_to(db)
-    engine = Engine(page, store, healers=make_healers(config, provider), policy=Policy(find_timeout_ms=400))
+    engine = Engine(page, store, healers=make_healers(config, provider), policy=Policy(find_timeout_ms=400, strict=STRICT))
     rows = []
     for step in STEPS:
         setup(page, mutations, step.state)
@@ -147,7 +148,7 @@ def end_to_end(page, scenario: str, mutations: str, config: Optional[str], basel
     engine = None
     if config:
         store = LocatorStore(baseline).copy_to(tmp / f"e2e-{config}-{scenario}.db")
-        engine = Engine(page, store, healers=make_healers(config, provider), policy=Policy(find_timeout_ms=400))
+        engine = Engine(page, store, healers=make_healers(config, provider), policy=Policy(find_timeout_ms=400, strict=STRICT))
     done, wrong = 0, []
     failure = None
     for step in STEPS:
@@ -247,9 +248,12 @@ def main(argv=None) -> int:
     ap.add_argument("--claude-model", default="claude-opus-5-5")
     ap.add_argument("--only", nargs="*", help="scenario names to run")
     ap.add_argument("--tag", default="", help="suffix for the output files")
+    ap.add_argument("--lenient", action="store_true", help="trust the selector when a second opinion is inconclusive (old default)")
     ap.add_argument("--max-vision-calls", type=int, default=80,
                     help="stop calling the vision model after this many calls (spending cap)")
     args = ap.parse_args(argv)
+    global STRICT
+    STRICT = not args.lenient
 
     provider = None
     configs = ["dom", "dom+visual"]
@@ -291,7 +295,7 @@ def main(argv=None) -> int:
             "vision": None if not provider else f"{provider.name}:{getattr(provider, 'model', '')}",
             "vision_calls": provider.calls if provider else 0,
             "vision_cost_usd": round(provider.cost, 4) if provider else 0.0,
-            "python": sys.version.split()[0]}
+            "strict": STRICT, "python": sys.version.split()[0]}
     if provider:
         print(f"Vision model calls: {provider.calls} (cap {provider.max_calls}), cost ${provider.cost:.3f}")
     suffix = ("" if not provider else f"-{provider.name}") + (f"-{args.tag}" if args.tag else "")

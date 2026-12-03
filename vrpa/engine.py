@@ -44,6 +44,7 @@ class Policy:
     drift_threshold: float = 0.45      # below this, a matching selector is treated as pointing at the wrong element
     drift_check_below: float = 0.90    # below this, also check whether another element matches the recording better
     challenge_gap: float = 0.03        # ...and if one does by this much, ask the healers for a second opinion
+    strict: bool = True                # refuse, instead of trusting the selector, when that second opinion is inconclusive
     auto_approve_score: float = 0.80
     auto_approve_tiers: Sequence[str] = ("dom", "visual")
     record: bool = True                # record fingerprints on the first passing run
@@ -232,6 +233,12 @@ class Engine:
             name = ctx.candidates[out.index].get("acc_name") or ctx.candidates[out.index].get("tag")
             why = f"selector still matches, but the {out.tier} tier is confident that {name!r} is the recorded element"
             return None, why, out
+        if out is None and self.policy.strict:
+            # Strict: the selector's element is in doubt and no tier can settle it. Refuse.
+            res.drift = True
+            res.error = (f"selector still matches, but another element resembles the recording more "
+                         f"and no tier is confident which is right ({res.key})")
+            raise HealFailed(res.error, res)
         return target, None, None
 
     def _heal(self, ctx: HealContext, res: StepResult) -> Optional[HealOutcome]:
