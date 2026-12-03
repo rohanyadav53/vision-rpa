@@ -225,3 +225,7 @@ This project focuses on two questions those tools leave to the user: how often
 a heal clicks the wrong thing, and what stops a wrong heal from becoming the
 new normal. Its answers are verifying before caching, a review queue, and a
 benchmark that counts wrong clicks separately from refusals.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
