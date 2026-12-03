@@ -200,7 +200,7 @@ The benchmark takes about 4 minutes. For the vision tier:
 `--max-vision-calls` (default 80) caps the number of model calls per run.
 
 Tested with Python 3.9 on macOS (Apple silicon) and Playwright 1.60 (Chromium
-148); CI runs the tests on Ubuntu with Python 3.9 and 3.12, then the offline
+148); CI runs the tests on Ubuntu with Python 3.10 and 3.12, then the offline
 benchmark.
 
 ## Layout
